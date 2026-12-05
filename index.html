@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小蛇吃星星 · Snake &amp; Stars</title>
+<meta name="description" content="小蛇吃星星是一款用方向鍵操作的網頁小遊戲。每吃一顆星星，小蛇就會變長、速度也會變快。">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="sky" id="sky" aria-hidden="true"></div>
+
+<!-- ============ NAV ============ -->
+<header class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="#top">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 2.6l2.7 5.9 6.4.7-4.8 4.3 1.3 6.3L12 16.6 6.4 19.8l1.3-6.3L2.9 9.2l6.4-.7z" fill="currentColor"/></svg>
+      </span>
+      <span class="brand-text">小蛇吃星星</span>
+    </a>
+    <nav class="nav-links">
+      <a href="#play">開始玩</a>
+      <a href="#rules">玩法</a>
+      <a href="#tips">技巧</a>
+    </nav>
+    <a class="nav-cta" href="#play">PLAY</a>
+  </div>
+</header>
+
+<!-- ============ HERO ============ -->
+<main id="top">
+  <section class="hero">
+    <div class="hero-glow" aria-hidden="true"></div>
+
+    <div class="hero-copy">
+      <div class="eyebrow"><span class="dot"></span> 一款只要方向鍵的網頁小遊戲</div>
+      <h1>
+        小蛇吃<span class="hl">星星</span><br>
+        <span class="h1-sub">越吃越長，越長越難</span>
+      </h1>
+      <p class="lede">
+        用 <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 操控小蛇，吞下一顆顆發光的星星。
+        每一顆都會讓蛇身長一節、速度再快一點——空間越來越小，考驗的就是你轉彎的膽量。
+      </p>
+
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#play">
+          <span>開始遊戲</span>
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+        </a>
+        <a class="btn btn-ghost" href="#rules">先看玩法</a>
+      </div>
+
+      <dl class="stats">
+        <div><dt>每顆星星</dt><dd>+10 <small>分</small></dd></div>
+        <div><dt>每吃一顆</dt><dd>+1 <small>節身長</small></dd></div>
+        <div><dt>最高分</dt><dd id="heroBest">0 <small>分</small></dd></div>
+      </dl>
+    </div>
+
+    <!-- 裝飾：發光小蛇預覽 -->
+    <div class="hero-art" aria-hidden="true">
+      <div class="art-ring"></div>
+      <svg class="art-snake" viewBox="0 0 240 240">
+        <defs>
+          <linearGradient id="sg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#d6fff0"/>
+            <stop offset="45%" stop-color="#7df9c5"/>
+            <stop offset="100%" stop-color="#1e9d74"/>
+          </linearGradient>
+          <radialGradient id="stg" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#fffdf0"/>
+            <stop offset="45%" stop-color="#ffe27a"/>
+            <stop offset="100%" stop-color="#ffab1f"/>
+          </radialGradient>
+          <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="6" result="b"/>
+            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <path d="M46 176 C46 132, 88 132, 88 176 C88 206, 128 206, 128 168 C128 128, 172 122, 176 88"
+              fill="none" stroke="url(#sg)" stroke-width="21" stroke-linecap="round"
+              filter="url(#glow)" opacity="0.96"/>
+        <circle cx="178" cy="84" r="15" fill="url(#sg)" filter="url(#glow)"/>
+        <circle cx="183" cy="79" r="3.4" fill="#08251d"/>
+        <circle cx="182" cy="78" r="1.2" fill="#fff"/>
+        <g transform="translate(196 34)" filter="url(#glow)">
+          <path d="M12 0l3.4 7.4 8.1.9-6.1 5.4 1.7 8-7.1-4-7.1 4 1.7-8L0 8.3l8.1-.9z" fill="url(#stg)"/>
+        </g>
+      </svg>
+      <div class="art-label">吃一顆，長一節</div>
+    </div>
+  </section>
+
+  <!-- ============ PLAY ============ -->
+  <section class="play-section" id="play">
+    <div class="section-head">
+      <h2>現在就玩</h2>
+      <p>點一下畫面或按 <kbd>Enter</kbd> 就能開始</p>
+    </div>
+
+    <div class="game-shell">
+      <div class="game-panel">
+        <div class="panel-top">
+          <div class="diff-row" id="diffRow" role="radiogroup" aria-label="難度選擇">
+            <span class="diff-caption">難度</span>
+            <button type="button" data-diff="easy" role="radio" aria-checked="false">簡單</button>
+            <button type="button" data-diff="normal" role="radio" aria-checked="true" class="on">普通</button>
+            <button type="button" data-diff="hard" role="radio" aria-checked="false">困難</button>
+          </div>
+          <button type="button" class="sound-btn" id="soundBtn" aria-pressed="true" title="關閉音效">
+            <svg class="ic-on" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+            <svg class="ic-off" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+            <span class="sound-label">音效開</span>
+          </button>
+        </div>
+
+        <div class="hud">
+          <div class="chip acc"><span>SCORE 分數</span><b id="score">0</b></div>
+          <div class="chip len"><span>LENGTH 長度</span><b id="len">3</b></div>
+          <div class="chip"><span>BEST 最高</span><b id="best">0</b></div>
+        </div>
+
+        <div class="stage" id="stage">
+          <canvas id="game" aria-label="小蛇吃星星遊戲畫面"></canvas>
+
+          <div class="overlay" id="overlay">
+            <h3 id="ovTitle">準備好摘星星了嗎？</h3>
+            <p id="ovText">用 <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 控制小蛇，吃下一顆星星就會變長一節。<br>撞到牆或自己就結束囉。</p>
+            <button class="btn btn-primary" id="startBtn">開始遊戲</button>
+            <div class="best-line" id="bestLine"></div>
+          </div>
+        </div>
+
+        <div class="dpad" aria-hidden="false">
+          <button class="u" data-dir="up" aria-label="上">▲</button>
+          <button class="l" data-dir="left" aria-label="左">◀</button>
+          <button class="r" data-dir="right" aria-label="右">▶</button>
+          <button class="d" data-dir="down" aria-label="下">▼</button>
+        </div>
+
+        <div class="game-foot">
+          <span><kbd>方向鍵</kbd> / <kbd>WASD</kbd> 移動</span>
+          <span class="sep">·</span>
+          <span><kbd>Space</kbd> 暫停</span>
+          <span class="sep">·</span>
+          <span><kbd>R</kbd> 重來</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RULES ============ -->
+  <section class="rules-section" id="rules">
+    <div class="section-head">
+      <h2>玩法規則</h2>
+      <p>三十秒就能上手，但沒那麼容易拿高分</p>
+    </div>
+
+    <div class="cards">
+      <article class="card">
+        <div class="card-num">01</div>
+        <h3>操控方向</h3>
+        <p>用方向鍵或 WASD 轉向。小蛇會持續往前走，你只能決定它下一個轉彎。</p>
+      </article>
+      <article class="card">
+        <div class="card-num">02</div>
+        <h3>吃星星得分</h3>
+        <p>吞下一顆發光的星星得 <b>10 分</b>，蛇身立刻長一節，移動速度也會加快一點。</p>
+      </article>
+      <article class="card">
+        <div class="card-num">03</div>
+        <h3>避開危險</h3>
+        <p>撞到四周的牆，或是咬到自己的身體，這一局就結束了。</p>
+      </article>
+      <article class="card">
+        <div class="card-num">04</div>
+        <h3>挑戰紀錄</h3>
+        <p>最高分會自動存在你的瀏覽器裡，關掉頁面再回來還在。</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ TIPS ============ -->
+  <section class="tips-section" id="tips">
+    <div class="tips-inner">
+      <div class="tips-copy">
+        <div class="eyebrow"><span class="dot"></span> 給想破紀錄的你</div>
+        <h2>三個實用技巧</h2>
+        <ol class="tip-list">
+          <li>
+            <b>沿著邊緣走大圈</b>
+            <span>貼著外框繞行，身體自然排成一條長線，中間永遠留著大片空間。</span>
+          </li>
+          <li>
+            <b>不要追著星星跑</b>
+            <span>先看星星和自己的身體哪個更近。繞遠路去拿，常常比直衝安全。</span>
+          </li>
+          <li>
+            <b>提早半拍轉彎</b>
+            <span>速度會越來越快，等到快撞上才按就來不及了。眼睛要看前面兩三格。</span>
+          </li>
+        </ol>
+      </div>
+      <div class="tips-visual" aria-hidden="true">
+        <div class="mini-grid">
+          <span class="mg-snake"></span><span class="mg-snake"></span><span class="mg-snake"></span>
+          <span class="mg-snake"></span><span class="mg-empty"></span><span class="mg-empty"></span>
+          <span class="mg-snake"></span><span class="mg-empty"></span><span class="mg-star">★</span>
+        </div>
+        <p class="mini-caption">繞大圈，把空間留給自己</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 2.6l2.7 5.9 6.4.7-4.8 4.3 1.3 6.3L12 16.6 6.4 19.8l1.3-6.3L2.9 9.2l6.4-.7z" fill="currentColor"/></svg>
+      小蛇吃星星
+    </div>
+    <p>用 HTML、CSS 與 Canvas 打造，沒有任何框架。</p>
+    <a href="#top">回到頂部 ↑</a>
+  </div>
+</footer>
+
+<script src="game.js"></script>
+</body>
+</html>
